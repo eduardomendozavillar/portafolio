@@ -61,3 +61,33 @@ Commits: `f1c857c` palette bilingüe (S1), `5cabe29` credenciales verificables (
 Nota de método: separar U1 y U2 exigió reinsertar temporalmente los dos strings que U2 elimina del diccionario, commitear U1, y restaurarlos; si no, el commit intermedio no pasaba `tsc` porque `Certificaciones` todavía los usaba.
 
 **Sigue abierto y es del usuario**: T23 — rotar el PAT de GitHub y el token de Vercel, y mover `FIREBASE_SERVICE_ACCOUNT` de Config a Secret. No se ejecutó acá: implica leer/regenerar material privado del usuario.
+
+### S5 — Performance sin cambio visual (agregado tras el cierre de S1-S4)
+
+El plan `portfolio-mejoras` había apostado a la hidratación y falló. El TBT medido venía de `Style & Layout` (~2.1 s) sobre 1137 nodos de DOM, incluidas una sección de Habilidades de 2172 px y una de Certificaciones de 542 px que nadie estaba mirando.
+
+**Regla**: las secciones que arrancan bajo el fold no calculan layout ni pintan hasta acercarse al viewport.
+
+```css
+main section:not(#inicio):not(#proyectos) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+```
+
+- `#inicio` queda afuera (es la primera pantalla) y `#proyectos` también: la contención de paint que impone `content-visibility` rompería el `position: sticky` del panel de proyectos.
+- Las alturas de reserva se midieron por sección a 412×915 y se fijaron por id; `auto` hace que el navegador recuerde la real después del primer render.
+
+**Medición (3 corridas, mediana, misma máquina y protocolo)**:
+
+| | antes | después (local) | después (producción, 4 corridas) |
+| --- | --- | --- | --- |
+| perf | 68 | **90** | **83** (86 / 86 / 79 / 66) |
+| TBT | 3590 ms | **361 ms** | **707 ms** (523 / 534 / 879 / 4192) |
+| LCP | 2289 ms | 2167 ms | 1904 ms |
+| CLS | 0.000 | 0.000 | 0.000 |
+| a11y / BP / SEO | 100 | 100 | 100 / 100 / 100 |
+
+Residual conocido: al recorrer la página entera por primera vez el documento crece ~434 px porque las alturas de reserva son estimaciones; no produce CLS y se corrige solo después de la primera pasada.
+
+**L4** — 2026-12-08: S5 commiteado (`26e2cb9`) y desplegado. Dos lecciones de método: (1) el loop de verificación de deploy buscaba `/_next/static/css/*.css`, pero Next 16 sirve `/_next/static/immutable/chunks/*.css` — el chequeo falló en falso durante 5 minutos y la primera medición de producción (60/72/68, TBT hasta 10 s) fue con la máquina cargada, no con el código viejo; verificar el CSS real antes de interpretar números. (2) Incluso con hardware fijo, una de cada cuatro corridas se dispara (66 de perf, TBT 4192 ms entre 86/86/79): la mediana es el único resumen honesto, nunca una corrida suelta.
