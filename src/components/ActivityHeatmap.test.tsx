@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { ActivityHeatmap } from "./ActivityHeatmap";
-import { contributionDays, contributionsActiveDays } from "@/data/contributions";
+import { contributionDays, contributionsActiveDays, contributionsTotal } from "@/data/contributions";
 
 /**
  * Activity wheel (S15 "plus del plus"): the contribution year as a radial
@@ -26,10 +26,19 @@ describe("ActivityHeatmap wheel", () => {
     expect(
       screen.getByText(String(contributionsActiveDays)),
     ).toBeTruthy();
-    // The legend line and the wheel center both read the figure — fine (one
-    // is the summary sentence, the other the wheel's centerpiece).
-    expect(screen.getAllByText(/días con actividad/i).length).toBeGreaterThan(0);
+    // The wheel centerpiece names the figure it shows.
+    expect(screen.getAllByText(/días activos/i).length).toBeGreaterThan(0);
     expect(screen.getByText("Ver perfil en GitHub")).toBeTruthy();
+  });
+
+  it("labels the header figure with its own unit: contributions, not days", () => {
+    render(<ActivityHeatmap />);
+
+    // The header prefixes contributionsTotal; calling it "días" contradicted
+    // the wheel center, which shows contributionsActiveDays as active days.
+    const summary = screen.getByText(String(contributionsTotal), { selector: "b" }).closest("p");
+    expect(summary?.textContent).toMatch(/contribuciones/i);
+    expect(summary?.textContent).not.toMatch(/días con actividad/i);
   });
 
   it("colors the wheel with every intensity level present in the data", () => {

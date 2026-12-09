@@ -91,7 +91,7 @@ const es = {
           "No se pudieron cargar los proyectos dinámicos. Mientras tanto, podés ver el proyecto destacado.",
       },
       heatmap: {
-        legend: "días con actividad de desarrollo en el último año",
+        legend: "contribuciones en el último año",
         viewProfile: "Ver perfil en GitHub",
         centerLabel: "días activos",
         months: ["ENE","FEB","MAR","ABR","MAY","JUN","JUL","AGO","SEP","OCT","NOV","DIC"],
@@ -241,7 +241,7 @@ const en: typeof es = {
           "Dynamic projects could not be loaded. In the meantime, you can view the featured project.",
       },
       heatmap: {
-        legend: "days with development activity in the last year",
+        legend: "contributions in the last year",
         viewProfile: "View GitHub profile",
         centerLabel: "active days",
         months: ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"],
