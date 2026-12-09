@@ -5,7 +5,8 @@ import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { profile } from "@/data/profile";
 import { socials } from "@/data/socials";
-import { useT } from "@/i18n/LanguageProvider";
+import { cvFile } from "@/data/cv";
+import { useLang } from "@/i18n/LanguageProvider";
 
 /**
  * Hero (portfolio-rebrand 06, Marco-style · red edition): split layout —
@@ -15,7 +16,8 @@ import { useT } from "@/i18n/LanguageProvider";
  * information stays CV-verbatim.
  */
 export function Hero() {
-  const t = useT();
+  const { t, lang } = useLang();
+  const cv = cvFile(lang);
   const tagline = t.hero.tagline;
   const emphasisIndex = tagline.indexOf(t.hero.emphasis);
   const [before, after] =
@@ -77,9 +79,9 @@ export function Hero() {
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Button href="#proyectos">{t.hero.viewProjects}</Button>
               <Button
-                href="/CV_Eduardo_Mendoza_Ingeniero_IA.pdf"
+                href={cv.href}
                 variant="outline"
-                download="CV_Eduardo_Mendoza_Ingeniero_IA.pdf"
+                download={cv.fileName}
               >
                 {t.hero.downloadCv}
               </Button>

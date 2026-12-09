@@ -3,6 +3,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { socials } from "@/data/socials";
 import { featuredGitHubProjects } from "@/data/github";
+import { cvFile } from "@/data/cv";
+import { useLang } from "@/i18n/LanguageProvider";
 
 /**
  * Email copied by the "Copiar email" action. The profile data module has no
@@ -194,6 +196,8 @@ function PaletteDialog({
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [copied, setCopied] = useState(false);
+  const { lang } = useLang();
+  const cv = cvFile(lang);
 
   const actions: PaletteAction[] = [
     ...SECTIONS.map((section) => ({
@@ -244,12 +248,12 @@ function PaletteDialog({
       title: "Descargar CV",
       keywords: ["cv", "currículum", "resume", "pdf", "hoja de vida"],
       group: "Contacto" as const,
-      hint: "/CV_Eduardo_Mendoza_Ingeniero_IA.pdf",
+      hint: cv.href,
       run: () => {
         // Same-origin download via a temporary anchor (trusted path constant).
         const anchor = document.createElement("a");
-        anchor.href = "/CV_Eduardo_Mendoza_Ingeniero_IA.pdf";
-        anchor.download = "CV_Eduardo_Mendoza_Ingeniero_IA.pdf";
+        anchor.href = cv.href;
+        anchor.download = cv.fileName;
         document.body.appendChild(anchor);
         anchor.click();
         anchor.remove();

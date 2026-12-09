@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { Header } from "@/app/sections/Header";
+import { LanguageProvider } from "@/i18n/LanguageProvider";
 import { CommandPalette } from "./CommandPalette";
 
 /**
@@ -165,7 +166,36 @@ describe("CommandPalette", () => {
     fireEvent.change(input, { target: { value: "cv" } });
 
     const option = screen.getByRole("button", { name: /Descargar CV/ });
-    expect(option.textContent).toContain("CV_Eduardo_Mendoza_Ingeniero_IA.pdf");
+    expect(option.textContent).toContain("CV_Eduardo_Mendoza_FullStack_ES.pdf");
+  });
+
+  it("downloads the CV in the page language: the English file when the site is in English", () => {
+    let clicked: HTMLAnchorElement | null = null;
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function () {
+      clicked = document.body.querySelector("a[download]");
+    });
+    window.localStorage.setItem("ev-lang", "en");
+    render(
+      <LanguageProvider>
+        <Header />
+      </LanguageProvider>,
+    );
+
+    fireEvent.keyDown(document, { key: "k", ctrlKey: true });
+    const input = screen.getByLabelText(
+      "Buscar sección o proyecto",
+    ) as HTMLInputElement;
+
+    fireEvent.change(input, { target: { value: "cv" } });
+
+    const option = screen.getByRole("button", { name: /Descargar CV/ });
+    expect(option.textContent).toContain("CV_Eduardo_Mendoza_FullStack_EN.pdf");
+
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(clicked).not.toBeNull();
+    expect(clicked!.getAttribute("href")).toBe("/cv/CV_Eduardo_Mendoza_FullStack_EN.pdf");
+    expect(clicked!.getAttribute("download")).toBe("CV_Eduardo_Mendoza_FullStack_EN.pdf");
+    window.localStorage.clear();
   });
 
   it("executes an action on click and keeps focus inside the dialog on Tab", () => {

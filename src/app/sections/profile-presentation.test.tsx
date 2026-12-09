@@ -6,6 +6,7 @@ import { Footer } from "./Footer";
 import { Hero } from "./Hero";
 import { profile } from "@/data/profile";
 import { socials } from "@/data/socials";
+import { LanguageProvider } from "@/i18n/LanguageProvider";
 
 vi.mock("next/image", () => ({
   default: function MockImage({
@@ -242,11 +243,24 @@ describe("Hero", () => {
     expect(profile.tagline).toContain("inteligencia artificial");
   });
 
-  it("offers the CV as a same-document download next to the CTAs", () => {
-    render(<Hero />);
+  it("downloads the CV in the language being read: Spanish by default, English once the page is in English", () => {
+    const { unmount } = render(<Hero />);
 
-    const cv = screen.getByRole("link", { name: /Descargar CV/ });
-    expect(cv.getAttribute("href")).toBe("/CV_Eduardo_Mendoza_Ingeniero_IA.pdf");
-    expect(cv.getAttribute("download")).not.toBeNull();
+    const spanish = screen.getByRole("link", { name: /Descargar CV/ });
+    expect(spanish.getAttribute("href")).toBe("/cv/CV_Eduardo_Mendoza_FullStack_ES.pdf");
+    expect(spanish.getAttribute("download")).toBe("CV_Eduardo_Mendoza_FullStack_ES.pdf");
+    unmount();
+
+    window.localStorage.setItem("ev-lang", "en");
+    render(
+      <LanguageProvider>
+        <Hero />
+      </LanguageProvider>,
+    );
+
+    const english = screen.getByRole("link", { name: /Download CV/ });
+    expect(english.getAttribute("href")).toBe("/cv/CV_Eduardo_Mendoza_FullStack_EN.pdf");
+    expect(english.getAttribute("download")).toBe("CV_Eduardo_Mendoza_FullStack_EN.pdf");
+    window.localStorage.clear();
   });
 });

@@ -4,11 +4,13 @@ import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ContactForm } from "@/components/ContactForm";
 import { socials } from "@/data/socials";
-import { useT } from "@/i18n/LanguageProvider";
+import { cvFile } from "@/data/cv";
+import { useLang } from "@/i18n/LanguageProvider";
 
 /** Contacto: client section wrapping the contact form. */
 export function Contacto() {
-  const t = useT();
+  const { t, lang } = useLang();
+  const cv = cvFile(lang);
   const github = socials.find((s) => s.platform === "github");
 
   return (
@@ -35,8 +37,8 @@ export function Contacto() {
         <p className="mb-6 text-sm text-ink-muted">
           {t.sections.contact.cvPreface}{" "}
           <a
-            href="/CV_Eduardo_Mendoza_Ingeniero_IA.pdf"
-            download="CV_Eduardo_Mendoza_Ingeniero_IA.pdf"
+            href={cv.href}
+            download={cv.fileName}
             className="font-medium text-ink underline decoration-line decoration-2 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
           >
             {t.sections.contact.downloadCv}
