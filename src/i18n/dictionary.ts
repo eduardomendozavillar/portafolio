@@ -137,8 +137,6 @@ const es = {
       verify: "Verificar",
       viewAll: "Ver todas",
       viewAllSuffix: "certificaciones más",
-      linkPending: "Link en camino",
-      noPublicLink: "Sin link público",
     },
     skills: {
       title: "Habilidades",
@@ -303,8 +301,6 @@ const en: typeof es = {
       verify: "Verify",
       viewAll: "View all",
       viewAllSuffix: "more certifications",
-      linkPending: "Link on the way",
-      noPublicLink: "No public link",
     },
     skills: {
       title: "Skills",
