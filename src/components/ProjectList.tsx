@@ -1,17 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState , useMemo} from "react";
-import { Button } from "@/components/ui/Button";
+import { useRef, useState, useMemo } from "react";
 import { featuredGitHubProjects } from "@/data/github";
-import { fetchProjects } from "@/lib/api";
 import type { Project } from "@/types/project";
 import { ProjectCard } from "./ProjectCard";
 import { ProjectLightbox } from "./ProjectLightbox";
 import { ProjectShowcase } from "./ProjectShowcase";
 import { useLang, useT } from "@/i18n/LanguageProvider";
 import { pickLocalized } from "@/i18n/localize";
-
-type Status = "loading" | "success" | "error";
 
 /**
  * Union of technologies across the featured projects (WU-B): the chip row
@@ -53,99 +49,15 @@ function cardMatchesEstado(
   return project.status === activeEstado;
 }
 
-function projectIdentity(project: Project) {
-  return [
-    project.links?.repo?.toLowerCase(),
-    project.links?.demo?.toLowerCase(),
-    project.title.toLowerCase(),
-  ].filter(Boolean);
-}
-
-function mergeFeaturedProjects(remoteProjects: Project[]) {
-  const remoteIdentities = new Set(remoteProjects.flatMap(projectIdentity));
-  const uniqueFeaturedProjects = featuredGitHubProjects.filter(
-    (project) => !projectIdentity(project).some((identity) => remoteIdentities.has(identity)),
-  );
-
-  return [...uniqueFeaturedProjects, ...remoteProjects];
-}
-
 /**
- * Client project list with the Spanish states required by the
- * projects-content spec: loading indicator, empty state, and an error
- * message that never blocks the rest of the page.
+ * S8 — the dynamic layer is gone. GET /api/projects answered with an empty
+ * array, so the list rendered a spinner that resolved into nothing while the
+ * three featured projects already lived in src/data/github.ts. The section
+ * now renders that bundled data directly: no fetch, no loading state, no
+ * error banner to retry.
  */
 export function ProjectList() {
-  const t = useT();
-  const [status, setStatus] = useState<Status>("loading");
-  const [projects, setProjects] = useState<Project[]>(featuredGitHubProjects);
-
-  function retry() {
-    setStatus("loading");
-    void loadProjects();
-  }
-
-  // Fetch on mount. setState only inside promise callbacks (subscription
-  // pattern) — never synchronously in the effect body (react-hooks lint).
-  function loadProjects() {
-    return fetchProjects()
-      .then((data) => {
-        setProjects(mergeFeaturedProjects(data));
-        setStatus("success");
-      })
-      .catch(() => {
-        setProjects(featuredGitHubProjects);
-        setStatus("error");
-      });
-  }
-
-  useEffect(() => {
-    void loadProjects();
-  }, []);
-
-  if (status === "loading") {
-    return (
-      <div className="flex flex-col gap-4">
-        <ProjectItems projects={projects} />
-        <p
-          role="status"
-          className="flex items-center gap-3 text-ink-muted"
-        >
-          <span
-            aria-hidden="true"
-            className="h-4 w-4 animate-spin rounded-full border-2 border-line border-t-accent"
-          />
-          {t.sections.projects.states.loading}
-        </p>
-      </div>
-    );
-  }
-
-  if (status === "error") {
-    return (
-      <div className="flex flex-col items-start gap-4">
-        <ProjectItems projects={projects} />
-        <p role="alert" className="rounded-md border border-line bg-paper-raised px-4 py-3 text-ink-muted">
-          {t.sections.projects.states.error}
-        </p>
-        <Button variant="outline" onClick={retry}>
-          Reintentar
-        </Button>
-      </div>
-    );
-  }
-
-  if (projects.length === 0) {
-    return (
-      <p role="status" className="rounded-md border border-dashed border-line bg-paper-raised px-4 py-8 text-center text-ink-muted">
-        Todavía no hay proyectos publicados. Vuelve pronto.
-      </p>
-    );
-  }
-
-  return (
-    <ProjectItems projects={projects} />
-  );
+  return <ProjectItems projects={featuredGitHubProjects} />;
 }
 
 function ProjectItems({ projects }: { projects: Project[] }) {

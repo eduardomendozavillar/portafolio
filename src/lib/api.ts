@@ -1,23 +1,14 @@
 import { HONEYPOT_FIELD } from "./honeypot";
 import type { ApiResponse } from "../types/api";
 import type { ContactMessage } from "../types/contact";
-import type { Project } from "../types/project";
 
 /**
- * Typed client helpers for the API routes (design: File Changes "api.ts").
- * Used by client components in Phase 3. `cache: "no-store"` is the client
- * default in Next 15+ and is set explicitly so every fetch sees fresh data
- * (projects-content spec: changes reflected without redeploy).
+ * Typed client helpers for the API routes. `cache: "no-store"` is the client
+ * default in Next 15+ and is set explicitly so every call sees fresh data.
+ *
+ * S8: `fetchProjects` lived here until GET /api/projects was removed — it
+ * answered with an empty array, so the client rendered a spinner for nothing.
  */
-
-/** GET /api/projects — ordered, ISO-serialized project list. */
-export async function fetchProjects(): Promise<Project[]> {
-  const response = await fetch("/api/projects", { cache: "no-store" });
-  if (!response.ok) {
-    throw new Error(`GET /api/projects failed with status ${response.status}`);
-  }
-  return (await response.json()) as Project[];
-}
 
 /**
  * POST /api/contact — returns the ApiResponse envelope (incl. 429/400).

@@ -85,11 +85,6 @@ const es = {
       preview: "Vista previa",
       live: "Ver en vivo",
       activeLine: "activo:",
-      states: {
-        loading: "Cargando proyectos dinámicos…",
-        error:
-          "No se pudieron cargar los proyectos dinámicos. Mientras tanto, podés ver el proyecto destacado.",
-      },
       heatmap: {
         legend: "contribuciones en el último año",
         viewProfile: "Ver perfil en GitHub",
@@ -235,11 +230,6 @@ const en: typeof es = {
       preview: "Preview",
       live: "View live",
       activeLine: "active:",
-      states: {
-        loading: "Loading dynamic projects…",
-        error:
-          "Dynamic projects could not be loaded. In the meantime, you can view the featured project.",
-      },
       heatmap: {
         legend: "contributions in the last year",
         viewProfile: "View GitHub profile",

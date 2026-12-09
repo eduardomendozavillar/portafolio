@@ -1,48 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchProjects, submitContact } from "./api";
+import { submitContact } from "./api";
 
 const originalFetch = globalThis.fetch;
 
 afterEach(() => {
   globalThis.fetch = originalFetch;
   vi.restoreAllMocks();
-});
-
-describe("fetchProjects", () => {
-  it("fetches /api/projects with no-store and returns the project list", async () => {
-    const projects = [
-      {
-        id: "a",
-        title: "Alpha",
-        summary: "S.",
-        description: "D",
-        technologies: ["Next.js"],
-        featured: false,
-        sortOrder: 1,
-        createdAt: "2026-01-01T00:00:00.000Z",
-        updatedAt: "2026-01-01T00:00:00.000Z",
-      },
-    ];
-
-    globalThis.fetch = vi.fn().mockResolvedValue({
-      ok: true,
-      status: 200,
-      json: async () => projects,
-    }) as unknown as typeof fetch;
-
-    await expect(fetchProjects()).resolves.toEqual(projects);
-    expect(globalThis.fetch).toHaveBeenCalledWith("/api/projects", { cache: "no-store" });
-  });
-
-  it("throws when the response is not ok", async () => {
-    globalThis.fetch = vi.fn().mockResolvedValue({
-      ok: false,
-      status: 500,
-      json: async () => ({ ok: false }),
-    }) as unknown as typeof fetch;
-
-    await expect(fetchProjects()).rejects.toThrow();
-  });
 });
 
 describe("submitContact", () => {

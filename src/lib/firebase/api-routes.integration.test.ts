@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { POST as contactPost } from "../../app/api/contact/route";
-import { GET as projectsGet } from "../../app/api/projects/route";
 import { hasFirestoreCredentials } from "./admin";
 
 /**
@@ -69,15 +68,5 @@ describe.skipIf(!credentials)("POST /api/contact (integration)", () => {
     expect(response.status).toBe(200);
     expect(body.ok).toBe(true);
     expect(body.id).toBeUndefined();
-  });
-});
-
-describe.skipIf(!credentials)("GET /api/projects (integration)", () => {
-  it("returns a JSON array of projects", async () => {
-    const response = await projectsGet();
-    const body = (await response.json()) as unknown[];
-
-    expect(response.status).toBe(200);
-    expect(Array.isArray(body)).toBe(true);
   });
 });

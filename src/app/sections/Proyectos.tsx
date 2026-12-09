@@ -6,7 +6,7 @@ import { ProjectList } from "@/components/ProjectList";
 import { githubActivity } from "@/data/github";
 import { useT } from "@/i18n/LanguageProvider";
 
-/** Proyectos: client section consuming GET /api/projects (design D1). */
+/** Proyectos: featured projects bundled in src/data/github.ts (S8). */
 export function Proyectos() {
   const t = useT();
   return (

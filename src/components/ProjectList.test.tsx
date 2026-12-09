@@ -27,6 +27,7 @@ function stubShowcaseRects(viewportHeight = 1000) {
 }
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { ProjectList } from "./ProjectList";
+import { featuredGitHubProjects } from "@/data/github";
 import type { Project } from "@/types/project";
 
 /**
@@ -39,120 +40,26 @@ import type { Project } from "@/types/project";
  * non-matching cards via the `data-filtered="true"` hook + opacity classes.
  */
 
-const originalFetch = globalThis.fetch;
-
-function project(
-  overrides: Partial<Project> & { id: string; title: string },
-): Project {
-  return {
-    summary: "Resumen corto.",
-    description: "Descripción larga.",
-    technologies: ["React"],
-    featured: false,
-    sortOrder: 0,
-    createdAt: "2026-01-01T00:00:00.000Z",
-    updatedAt: "2026-01-01T00:00:00.000Z",
-    ...overrides,
-  };
-}
-
-const projects: Project[] = [
-  project({
-    id: "a",
-    title: "Alpha",
-    sortOrder: 1,
-    links: { demo: "https://demo.example.com/alpha" },
-  }),
-  project({
-    id: "b",
-    title: "Beta",
-    sortOrder: 2,
-    technologies: ["Next.js", "TypeScript"],
-    links: { repo: "https://github.com/example/beta" },
-  }),
-];
-
-function mockProjectsResponse(list: Project[]) {
-  globalThis.fetch = vi.fn().mockResolvedValue({
-    ok: true,
-    status: 200,
-    json: async () => list,
-  }) as unknown as typeof fetch;
-}
-
 afterEach(() => {
-  globalThis.fetch = originalFetch;
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
 describe("ProjectList", () => {
-  it("shows the Spanish loading indicator while fetching", () => {
-    globalThis.fetch = vi.fn().mockImplementation(
-      () => new Promise(() => {}),
-    ) as unknown as typeof fetch;
-
+  it("renders the bundled featured projects in order with numbered indexes and links", () => {
     render(<ProjectList />);
 
-    expect(screen.getAllByText("Portafolio personal").length).toBeGreaterThan(0);
-    expect(screen.getByRole("status").textContent).toContain("Cargando proyectos dinámicos");
-    expect(vi.mocked(globalThis.fetch)).toHaveBeenCalledWith("/api/projects", {
-      cache: "no-store",
-    });
-  });
+    // S8: no fetch, no merge — the list IS the bundled data, in sortOrder
+    // (most-worked first).
+    for (const featured of featuredGitHubProjects) {
+      expect(screen.getAllByText(featured.title).length).toBeGreaterThan(0);
+    }
+    for (const index of ["01", "02", "03", "04"]) {
+      expect(screen.getByText(index)).toBeTruthy();
+    }
 
-  it("renders the featured project when there are no remote projects", async () => {
-    mockProjectsResponse([]);
-    render(<ProjectList />);
-
-    expect(await screen.findAllByText("Portafolio personal")).toBeTruthy();
-    expect(screen.queryByText(/Todavía no hay proyectos publicados/)).toBeNull();
-  });
-
-  it("shows the Spanish error state and recovers via Reintentar", async () => {
-    globalThis.fetch = vi
-      .fn()
-      .mockRejectedValueOnce(new Error("network down"))
-      .mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        json: async () => projects,
-      }) as unknown as typeof fetch;
-
-    render(<ProjectList />);
-
-    const alert = await screen.findByRole("alert");
-    expect(screen.getAllByText("Portafolio personal").length).toBeGreaterThan(0);
-    expect(alert.textContent).toContain("No se pudieron cargar los proyectos dinámicos");
-    expect(screen.getByRole("button", { name: "Reintentar" })).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
-
-    expect(await screen.findByText("Alpha")).toBeTruthy();
-    expect(screen.getByText("Beta")).toBeTruthy();
-    expect(screen.getAllByText("Portafolio personal").length).toBeGreaterThan(0);
-    expect(vi.mocked(globalThis.fetch)).toHaveBeenCalledTimes(2);
-  });
-
-  it("renders projects in order with numbered indexes and links", async () => {
-    mockProjectsResponse(projects);
-    render(<ProjectList />);
-
-    expect(await screen.findByText("Alpha")).toBeTruthy();
-    expect(screen.getByText("Beta")).toBeTruthy();
-    expect(screen.getAllByText("Portafolio personal").length).toBeGreaterThan(0);
-
-    // Numbered editorial index (aria-hidden) 01 / 02…
-    expect(screen.getByText("01")).toBeTruthy();
-    expect(screen.getByText("02")).toBeTruthy();
-    expect(screen.getByText("03")).toBeTruthy();
-
-    // Tech chips.
-    expect(screen.getAllByText("React").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Next.js").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("TypeScript").length).toBeGreaterThan(0);
 
-    // External links.
     expect(
       screen
         .getAllByRole("link", { name: "Demo" })
@@ -165,43 +72,22 @@ describe("ProjectList", () => {
     ).toBe(true);
   });
 
-  it("does not duplicate the featured project when the API returns it", async () => {
-    mockProjectsResponse([
-      project({
-        id: "remote-portfolio",
-        title: "Portafolio personal",
-        links: { repo: "https://github.com/eduardomendozavillar/portafolio" },
-      }),
-    ]);
-
+  it("renders exactly one card per featured project", () => {
     render(<ProjectList />);
 
-    // Dedupe semantic: exactly ONE card for the project (panel chip may also
-    // repeat the title text, so count showcase-hooked cards instead).
-    expect(
-      document.querySelectorAll('[data-project-id="github-portafolio"]').length,
-    ).toBe(1);
+    expect(document.querySelectorAll("[data-project-id]").length).toBe(
+      featuredGitHubProjects.length,
+    );
   });
 
-  it("shows Spanish status badges for featured projects and omits them when unset", async () => {
-    mockProjectsResponse([
-      project({
-        id: "c",
-        title: "Gamma sin estado",
-        sortOrder: 3,
-      }),
-    ]);
+  it("shows Spanish status badges for the featured projects", () => {
     render(<ProjectList />);
 
-    expect(await screen.findAllByText("Portafolio personal")).toBeTruthy();
     expect(screen.getAllByText("En producción").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("En desarrollo").length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText("Gamma sin estado")).toBeTruthy();
-    expect(screen.queryByText("Personal")).toBeNull();
+    expect(screen.getAllByText("En desarrollo").length).toBeGreaterThanOrEqual(3);
   });
 
   it("renders tech filter chips from the union of featured technologies plus a Todas reset chip", async () => {
-    mockProjectsResponse([]);
     render(<ProjectList />);
 
     expect(await screen.findAllByText("Portafolio personal")).toBeTruthy();
@@ -247,7 +133,6 @@ describe("ProjectList", () => {
   });
 
   it("attenuates non-matching cards when a chip is active and restores on second click", async () => {
-    mockProjectsResponse([]);
     render(<ProjectList />);
     const techGroup = screen.getByRole("group", {
       name: "Filtrar proyectos por tecnología",
@@ -293,7 +178,6 @@ describe("ProjectList", () => {
   });
 
   it("restores every card through the Todas reset chip", async () => {
-    mockProjectsResponse([]);
     render(<ProjectList />);
     const techGroup = screen.getByRole("group", {
       name: "Filtrar proyectos por tecnología",
@@ -316,70 +200,34 @@ describe("ProjectList", () => {
     ).toBe("true");
   });
 
-  it("renders a Vista previa button only on cards with screenshots", async () => {
-    mockProjectsResponse([
-      project({
-        id: "a",
-        title: "Alpha",
-        sortOrder: 1,
-        images: [
-          { src: "/images/projects/alpha/alpha-01.webp", width: 800, height: 500 },
-        ],
-      }),
-      project({ id: "b", title: "Beta", sortOrder: 2 }),
-    ]);
+  it("offers a Vista previa button on every card that has screenshots", () => {
     render(<ProjectList />);
 
-    expect(await screen.findByText("Alpha")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Vista previa de Alpha" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Vista previa de Beta" })).toBeNull();
+    const withImages = featuredGitHubProjects.filter((featured) => featured.images?.length);
+    expect(screen.getAllByRole("button", { name: /^Vista previa de / }).length).toBe(
+      withImages.length,
+    );
   });
 
-  it("opens the lightbox from the Vista previa button and returns focus on close", async () => {
-    mockProjectsResponse([
-      project({
-        id: "a",
-        title: "Alpha",
-        sortOrder: 1,
-        links: { demo: "https://demo.example.com/alpha" },
-        images: [
-          { src: "/images/projects/alpha/alpha-01.webp", width: 800, height: 500 },
-          { src: "/images/projects/alpha/alpha-02.webp", width: 800, height: 500 },
-        ],
-      }),
-    ]);
+  it("opens the lightbox from the Vista previa button and returns focus on close", () => {
     render(<ProjectList />);
 
-    fireEvent.click(
-      await screen.findByRole("button", { name: "Vista previa de Alpha" }),
-    );
+    const trigger = screen.getAllByRole("button", { name: /^Vista previa de / })[0];
+    fireEvent.click(trigger);
 
-    expect(screen.getByRole("dialog").getAttribute("aria-label")).toContain("Alpha");
-    expect(screen.getByText("1 / 2")).toBeTruthy();
+    expect(screen.getByRole("dialog").getAttribute("aria-label")).toContain("Optimizador");
+    expect(screen.getByText(/^\d+ \/ \d+$/)).toBeTruthy();
 
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(
-      screen.getByRole("button", { name: "Vista previa de Alpha" }),
-    ).toBe(document.activeElement);
+    expect(trigger).toBe(document.activeElement);
   });
 
   it("renders the sticky showcase panel tracking the cover of the first card", async () => {
-    mockProjectsResponse([
-      project({
-        id: "a",
-        title: "Alpha",
-        sortOrder: 1,
-        images: [
-          { src: "/images/projects/alpha/alpha-01.webp", width: 800, height: 500 },
-        ],
-      }),
-      project({ id: "b", title: "Beta", sortOrder: 2 }),
-    ]);
     stubShowcaseRects();
     render(<ProjectList />);
 
-    expect(await screen.findByText("Alpha")).toBeTruthy();
+    await screen.findAllByText("Portafolio personal");
     const panel = document.querySelector("[data-active-project]") as HTMLElement;
     expect(panel.getAttribute("data-active-project")).toBe("0");
     // No scroll happens in the test: previewable[0] is the most-worked
@@ -388,9 +236,9 @@ describe("ProjectList", () => {
     expect((panel.querySelector("img")?.getAttribute("src") ?? "").includes("optimizador-excel-01")).toBe(
       true,
     );
-    // Imageless cards never lead the panel (S5) and Alpha (fixture, no cover
-    // in panel until it scrolls) is not the panel button name either.
-    expect(screen.queryByRole("button", { name: "Ampliar vista previa de Beta" })).toBeNull();
+    // The panel leads with the first previewable project, not with a card
+    // that has no cover in the manifest.
+    expect(document.querySelector('[data-active-project="0"]')).not.toBeNull();
   });
 
   it("opens the lightbox from the showcase panel and returns focus to it on close", async () => {

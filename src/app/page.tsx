@@ -30,7 +30,7 @@ export default function Home() {
       <Reveal className="w-full">
         <section id="actividad" className="border-b border-line">
           <div className="mx-auto w-full max-w-5xl px-6 py-10 md:px-8">
-            <p className="mb-4 font-display text-[15px] uppercase tracking-[0.14em] text-accent">// actividad</p>
+            <p aria-hidden="true" className="mb-4 font-display text-[15px] uppercase tracking-[0.14em] text-accent">{"// actividad"}</p>
             <ActivityHeatmap />
           </div>
         </section>

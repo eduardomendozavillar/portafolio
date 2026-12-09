@@ -22,7 +22,10 @@ export function SectionHeading({
 
   return (
     <header className="mb-8 md:mb-10">
-      <p className="font-display text-[15px] uppercase tracking-[0.14em] text-accent">// {title.toLowerCase()}</p>
+      <p aria-hidden="true" className="font-display text-[15px] uppercase tracking-[0.14em] text-accent">
+        {"// "}
+        {title.toLowerCase()}
+      </p>
       <h2 className="mt-2 font-display text-3xl font-normal uppercase tracking-[0.02em] text-ink md:text-4xl">
         {title}
       </h2>
