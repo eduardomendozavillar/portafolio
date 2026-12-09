@@ -23,7 +23,9 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: "Eduardo Mendoza Villar — Ingeniero de Sistemas e IA",
+  // Brand-first title: the "EV." mark survives a narrow tab even when the
+  // name truncates (the old name-first title was cut to "Eduardo Me…").
+  title: "EV. · Eduardo Mendoza",
   description:
     "Portafolio de Eduardo Mendoza Villar, ingeniero de sistemas enfocado en inteligencia artificial, RAG y desarrollo web.",
 };
