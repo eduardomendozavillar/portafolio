@@ -13,12 +13,12 @@ export type CvFile = {
 
 const CV_FILES: Record<Lang, CvFile> = {
   es: {
-    href: "/cv/CV_Eduardo_Mendoza_FullStack_ES.pdf",
-    fileName: "CV_Eduardo_Mendoza_FullStack_ES.pdf",
+    href: "/cv/CV_Eduardo_Mendoza_AIEngineer_ES.pdf",
+    fileName: "CV_Eduardo_Mendoza_AIEngineer_ES.pdf",
   },
   en: {
-    href: "/cv/CV_Eduardo_Mendoza_FullStack_EN.pdf",
-    fileName: "CV_Eduardo_Mendoza_FullStack_EN.pdf",
+    href: "/cv/CV_Eduardo_Mendoza_AIEngineer_EN.pdf",
+    fileName: "CV_Eduardo_Mendoza_AIEngineer_EN.pdf",
   },
 };
 

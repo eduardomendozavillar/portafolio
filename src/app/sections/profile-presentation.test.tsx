@@ -247,8 +247,8 @@ describe("Hero", () => {
     const { unmount } = render(<Hero />);
 
     const spanish = screen.getByRole("link", { name: /Descargar CV/ });
-    expect(spanish.getAttribute("href")).toBe("/cv/CV_Eduardo_Mendoza_FullStack_ES.pdf");
-    expect(spanish.getAttribute("download")).toBe("CV_Eduardo_Mendoza_FullStack_ES.pdf");
+    expect(spanish.getAttribute("href")).toBe("/cv/CV_Eduardo_Mendoza_AIEngineer_ES.pdf");
+    expect(spanish.getAttribute("download")).toBe("CV_Eduardo_Mendoza_AIEngineer_ES.pdf");
     unmount();
 
     render(
@@ -258,7 +258,7 @@ describe("Hero", () => {
     );
 
     const english = screen.getByRole("link", { name: /Download CV/ });
-    expect(english.getAttribute("href")).toBe("/cv/CV_Eduardo_Mendoza_FullStack_EN.pdf");
-    expect(english.getAttribute("download")).toBe("CV_Eduardo_Mendoza_FullStack_EN.pdf");
+    expect(english.getAttribute("href")).toBe("/cv/CV_Eduardo_Mendoza_AIEngineer_EN.pdf");
+    expect(english.getAttribute("download")).toBe("CV_Eduardo_Mendoza_AIEngineer_EN.pdf");
   });
 });

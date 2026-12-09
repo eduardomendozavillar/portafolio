@@ -166,7 +166,7 @@ describe("CommandPalette", () => {
     fireEvent.change(input, { target: { value: "cv" } });
 
     const option = screen.getByRole("button", { name: /Descargar CV/ });
-    expect(option.textContent).toContain("CV_Eduardo_Mendoza_FullStack_ES.pdf");
+    expect(option.textContent).toContain("CV_Eduardo_Mendoza_AIEngineer_ES.pdf");
   });
 
   it("speaks the page language: no Spanish label survives while the site is in English", () => {
@@ -208,12 +208,12 @@ describe("CommandPalette", () => {
     fireEvent.change(input, { target: { value: "cv" } });
 
     const option = screen.getByRole("button", { name: /Download CV/ });
-    expect(option.textContent).toContain("CV_Eduardo_Mendoza_FullStack_EN.pdf");
+    expect(option.textContent).toContain("CV_Eduardo_Mendoza_AIEngineer_EN.pdf");
 
     fireEvent.keyDown(input, { key: "Enter" });
     expect(clicked).not.toBeNull();
-    expect(clicked!.getAttribute("href")).toBe("/cv/CV_Eduardo_Mendoza_FullStack_EN.pdf");
-    expect(clicked!.getAttribute("download")).toBe("CV_Eduardo_Mendoza_FullStack_EN.pdf");
+    expect(clicked!.getAttribute("href")).toBe("/cv/CV_Eduardo_Mendoza_AIEngineer_EN.pdf");
+    expect(clicked!.getAttribute("download")).toBe("CV_Eduardo_Mendoza_AIEngineer_EN.pdf");
   });
 
   it("executes an action on click and keeps focus inside the dialog on Tab", () => {
