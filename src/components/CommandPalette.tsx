@@ -17,21 +17,21 @@ type PaletteAction = {
   title: string;
   /** Lowercase extra terms matched together with the title. */
   keywords: string[];
-  group: "Navegación" | "Proyectos" | "Contacto";
+  group: "nav" | "projects" | "contact";
   hint?: string;
   run: () => void;
 };
 
-/** Section anchors — the same ids the header nav links to. */
+/** Section anchors — labels come from t.nav (same source as the header nav). */
 const SECTIONS = [
-  { label: "Sobre mí", id: "sobre-mi", keywords: ["about"] },
-  { label: "Experiencia", id: "experiencia", keywords: ["work"] },
-  { label: "Proyectos", id: "proyectos", keywords: ["projects"] },
-  { label: "Educación", id: "educacion", keywords: ["education"] },
-  { label: "Ahora", id: "ahora", keywords: ["now", "building"] },
-  { label: "Certificaciones", id: "certificaciones", keywords: ["certificados", "certs", "credentials"] },
-  { label: "Habilidades", id: "habilidades", keywords: ["skills"] },
-  { label: "Contacto", id: "contacto", keywords: ["contact"] },
+  { navKey: "sobreMi", id: "sobre-mi", keywords: ["about"] },
+  { navKey: "experiencia", id: "experiencia", keywords: ["work"] },
+  { navKey: "proyectos", id: "proyectos", keywords: ["projects"] },
+  { navKey: "educacion", id: "educacion", keywords: ["education"] },
+  { navKey: "ahora", id: "ahora", keywords: ["now", "building"] },
+  { navKey: "certificaciones", id: "certificaciones", keywords: ["certificados", "certs", "credentials"] },
+  { navKey: "habilidades", id: "habilidades", keywords: ["skills"] },
+  { navKey: "contacto", id: "contacto", keywords: ["contact"] },
 ] as const;
 
 function prefersReducedMotion(): boolean {
@@ -196,16 +196,16 @@ function PaletteDialog({
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [copied, setCopied] = useState(false);
-  const { lang } = useLang();
+  const { lang, t } = useLang();
   const cv = cvFile(lang);
 
   const actions: PaletteAction[] = [
     ...SECTIONS.map((section) => ({
       id: `seccion-${section.id}`,
-      title: section.label,
-      keywords: [...section.keywords, "sección", "ir a"],
-      group: "Navegación" as const,
-      hint: "Sección",
+      title: t.nav[section.navKey],
+      keywords: [...section.keywords, "sección", "ir a", "section", "go to"],
+      group: "nav" as const,
+      hint: t.palette.hints.section,
       run: () => scrollToId(section.id),
     })),
     ...featuredGitHubProjects
@@ -215,8 +215,8 @@ function PaletteDialog({
         id: `proyecto-${project.id}`,
         title: project.title,
         keywords: [...project.technologies, project.slug ?? "", "proyecto"],
-        group: "Proyectos" as const,
-        hint: "Proyecto destacado",
+        group: "projects" as const,
+        hint: t.palette.hints.project,
         run: () => {
           const section = document.getElementById("proyectos");
           const heading = section
@@ -231,9 +231,9 @@ function PaletteDialog({
       })),
     {
       id: "copiar-email",
-      title: "Copiar email",
+      title: t.palette.actions.copyEmail,
       keywords: ["copiar", "correo", "contacto", "email"],
-      group: "Contacto",
+      group: "contact",
       hint: PROFILE_EMAIL,
       run: () => {
         navigator.clipboard?.writeText(PROFILE_EMAIL).then(() => {
@@ -245,9 +245,9 @@ function PaletteDialog({
     },
     {
       id: "descargar-cv",
-      title: "Descargar CV",
+      title: t.palette.actions.downloadCv,
       keywords: ["cv", "currículum", "resume", "pdf", "hoja de vida"],
-      group: "Contacto" as const,
+      group: "contact" as const,
       hint: cv.href,
       run: () => {
         // Same-origin download via a temporary anchor (trusted path constant).
@@ -261,9 +261,9 @@ function PaletteDialog({
     },
     ...socials.map((social) => ({
       id: `abrir-${social.platform}`,
-      title: `Abrir ${social.label}`,
+      title: t.palette.actions.openSocial.replace("{name}", social.label),
       keywords: [social.platform, social.label.toLowerCase(), "perfil"],
-      group: "Contacto" as const,
+      group: "contact" as const,
       hint: social.href,
       run: () => openExternal(social.href),
     })),
@@ -346,25 +346,25 @@ function PaletteDialog({
         <input
           ref={autoFocusRef}
           type="text"
-          aria-label="Buscar sección o proyecto"
+          aria-label={t.palette.searchLabel}
           autoComplete="off"
           value={query}
           onChange={(event) => {
             setQuery(event.target.value);
             setActiveIndex(0);
           }}
-          placeholder="Buscar sección o proyecto…"
+          placeholder={t.palette.searchPlaceholder}
           className="w-full bg-transparent text-base text-ink placeholder:text-ink-muted focus:outline-none"
         />
       </div>
 
       {filtered.length === 0 ? (
         <p role="status" className="px-5 py-6 text-sm text-ink-muted">
-          Sin resultados para «{query.trim()}».
+          {t.palette.noResults.replace("{query}", query.trim())}
         </p>
       ) : (
         <ul
-          aria-label="Acciones disponibles"
+          aria-label={t.palette.actionsLabel}
           className="max-h-[60vh] overflow-y-auto py-2"
         >
           {filtered.map((action, index) => {
@@ -376,7 +376,7 @@ function PaletteDialog({
                     aria-hidden="true"
                     className="px-5 pb-1 pt-3 text-[11px] font-medium uppercase tracking-[0.2em] text-ink-muted"
                   >
-                    {action.group}
+                    {t.palette.groups[action.group]}
                   </p>
                 ) : null}
                 <button
@@ -395,7 +395,7 @@ function PaletteDialog({
                   <span className="truncate font-medium">{action.title}</span>
                   {copied && action.id === "copiar-email" ? (
                     <span className="shrink-0 text-xs font-medium text-accent">
-                      Copiado ✓
+                      {t.palette.actions.copied}
                     </span>
                   ) : action.hint ? (
                     <span

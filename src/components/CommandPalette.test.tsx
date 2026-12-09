@@ -169,6 +169,26 @@ describe("CommandPalette", () => {
     expect(option.textContent).toContain("CV_Eduardo_Mendoza_FullStack_ES.pdf");
   });
 
+  it("speaks the page language: no Spanish label survives while the site is in English", () => {
+    render(
+      <LanguageProvider initialLang="en">
+        <Header />
+      </LanguageProvider>,
+    );
+
+    fireEvent.keyDown(document, { key: "k", ctrlKey: true });
+
+    const input = screen.getByLabelText("Search section or project") as HTMLInputElement;
+    expect(input.getAttribute("placeholder")).toBe("Search section or project…");
+
+    fireEvent.change(input, { target: { value: "cv" } });
+    expect(screen.getByRole("button", { name: /Download CV/ })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Descargar CV/ })).toBeNull();
+
+    fireEvent.change(input, { target: { value: "contact" } });
+    expect(screen.queryByText("Contacto")).toBeNull();
+  });
+
   it("downloads the CV in the page language: the English file when the site is in English", () => {
     let clicked: HTMLAnchorElement | null = null;
     vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function () {
@@ -182,12 +202,12 @@ describe("CommandPalette", () => {
 
     fireEvent.keyDown(document, { key: "k", ctrlKey: true });
     const input = screen.getByLabelText(
-      "Buscar sección o proyecto",
+      "Search section or project",
     ) as HTMLInputElement;
 
     fireEvent.change(input, { target: { value: "cv" } });
 
-    const option = screen.getByRole("button", { name: /Descargar CV/ });
+    const option = screen.getByRole("button", { name: /Download CV/ });
     expect(option.textContent).toContain("CV_Eduardo_Mendoza_FullStack_EN.pdf");
 
     fireEvent.keyDown(input, { key: "Enter" });

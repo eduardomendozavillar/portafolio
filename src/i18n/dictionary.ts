@@ -29,6 +29,27 @@ const es = {
     langAria: "Cambiar idioma a inglés",
     langSelfEs: "Idioma actual: español",
   },
+  palette: {
+    searchLabel: "Buscar sección o proyecto",
+    searchPlaceholder: "Buscar sección o proyecto…",
+    noResults: "Sin resultados para «{query}».",
+    actionsLabel: "Acciones disponibles",
+    groups: {
+      nav: "Navegación",
+      projects: "Proyectos",
+      contact: "Contacto",
+    },
+    hints: {
+      section: "Sección",
+      project: "Proyecto destacado",
+    },
+    actions: {
+      copyEmail: "Copiar email",
+      copied: "Copiado ✓",
+      downloadCv: "Descargar CV",
+      openSocial: "Abrir {name}",
+    },
+  },
   hero: {
     chip: "Disponible para nuevas oportunidades",
     tagline:
@@ -174,6 +195,27 @@ const en: typeof es = {
     langAria: "Switch language to Spanish",
     langSelfEs: "Current language: English",
     },
+  palette: {
+    searchLabel: "Search section or project",
+    searchPlaceholder: "Search section or project…",
+    noResults: "No results for «{query}».",
+    actionsLabel: "Available actions",
+    groups: {
+      nav: "Navigation",
+      projects: "Projects",
+      contact: "Contact",
+    },
+    hints: {
+      section: "Section",
+      project: "Featured project",
+    },
+    actions: {
+      copyEmail: "Copy email",
+      copied: "Copied ✓",
+      downloadCv: "Download CV",
+      openSocial: "Open {name}",
+    },
+  },
   hero: {
     chip: "Available for new opportunities",
     tagline:
