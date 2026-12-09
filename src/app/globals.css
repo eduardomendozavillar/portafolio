@@ -458,20 +458,28 @@
   }
 }
 
-/* Performance (S-perf): sections that start below the fold skip layout and
-   paint until they approach the viewport. `contain-intrinsic-size: auto`
-   remembers the measured height, so the scrollbar does not jump.
-   Excluded: #inicio (first screen) and #proyectos (its showcase is
-   position: sticky, which content-visibility's paint containment would break). */
-main section:not(#inicio):not(#proyectos) {
+/* Performance: these sections start below the fold, so the browser skips
+   their layout and paint until they approach the viewport. Listed explicitly
+   instead of `:not(#inicio):not(#proyectos)`: that selector carries two IDs of
+   specificity and silently outranked every per-section placeholder below.
+   #inicio (first screen) and #proyectos (sticky showcase) stay out: the paint
+   containment it imposes would break position: sticky.
+
+   Placeholders were measured at 2 viewports (2026-12-08); `auto` makes the
+   browser remember the real height after the first render, so they only
+   bootstrap the first layout. Re-measure if the content grows. */
+main #sobre-mi,
+main #experiencia,
+main #actividad,
+main #educacion,
+main #ahora,
+main #certificaciones,
+main #habilidades,
+main #contacto {
   content-visibility: auto;
-  contain-intrinsic-size: auto 900px;
 }
 
-/* Placeholder heights measured at 412x915 (2026-12-08) so the first layout is
-   already right and the scrollbar does not drift while scrolling. `auto` makes
-   the browser remember the real height after the first render, so these only
-   bootstrap; a wide viewport settles after one pass. */
+/* 412 x 915 */
 #sobre-mi { contain-intrinsic-size: auto 966px; }
 #experiencia { contain-intrinsic-size: auto 935px; }
 #actividad { contain-intrinsic-size: auto 605px; }
@@ -480,3 +488,16 @@ main section:not(#inicio):not(#proyectos) {
 #certificaciones { contain-intrinsic-size: auto 542px; }
 #habilidades { contain-intrinsic-size: auto 2172px; }
 #contacto { contain-intrinsic-size: auto 908px; }
+
+/* >= 768px: the mobile heights over-reserve badly on a wide viewport
+   (skills is 2172 there and 1262 here). */
+@media (min-width: 768px) {
+  #sobre-mi { contain-intrinsic-size: auto 658px; }
+  #experiencia { contain-intrinsic-size: auto 695px; }
+  #actividad { contain-intrinsic-size: auto 696px; }
+  #educacion { contain-intrinsic-size: auto 778px; }
+  #ahora { contain-intrinsic-size: auto 472px; }
+  #certificaciones { contain-intrinsic-size: auto 460px; }
+  #habilidades { contain-intrinsic-size: auto 1262px; }
+  #contacto { contain-intrinsic-size: auto 896px; }
+}
