@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
 import type { ReactNode } from "react";
 import { Anton, Manrope } from "next/font/google";
@@ -22,13 +21,7 @@ const manrope = Manrope({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  // Brand-first title: the "EV." mark survives a narrow tab even when the
-  // name truncates (the old name-first title was cut to "Eduardo Me…").
-  title: "EV. · Eduardo Mendoza",
-  description:
-    "Portafolio de Eduardo Mendoza Villar, ingeniero de sistemas enfocado en inteligencia artificial, RAG y desarrollo web.",
-};
+export { metadata } from "./metadata";
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
