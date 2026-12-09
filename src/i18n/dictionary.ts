@@ -35,7 +35,7 @@ const es = {
       "Conecto la ingeniería de sistemas con la inteligencia artificial aplicada —LLMs, agentes y RAG— para construir sistemas claros, seguros y escalables.",
     emphasis: "inteligencia artificial",
     subline:
-      "Experiencia construyendo y desplegando aplicaciones web full-stack, incluido un sistema de gestión documental institucional (SGDI) desarrollado de forma personal. Aplico Spec-Driven Development y pruebas automatizadas.",
+      "Experiencia construyendo y desplegando aplicaciones web full-stack, incluido un sistema de gestión documental institucional (SGDI) desarrollado de forma personal. Aplico Desarrollo con IA (ODD · RDD · MCP · Skills) y pruebas automatizadas.",
     viewProjects: "Ver proyectos",
     downloadCv: "⬇ Descargar CV",
     contactMe: "Contactarme",
@@ -130,7 +130,7 @@ const es = {
     contact: {
       title: "Contacto",
       description:
-        "¿Tiene un proyecto en mente o quiere conversar? Escríbame y responderé a la brevedad.",
+        "¿Tenés un proyecto en mente o querés conversar? Escribime y te respondo a la brevedad.",
       alsoOn: "También en",
       cvPreface: "Preferís el CV en un documento:",
       downloadCv: "Descargar CV",
@@ -185,7 +185,7 @@ const en: typeof es = {
       "I connect systems engineering with applied artificial intelligence —LLMs, agents and RAG— to build clear, secure and scalable systems.",
     emphasis: "artificial intelligence",
     subline:
-      "Experience building and deploying full-stack web applications, including an institutional document management system (SGDI) developed independently. I apply Spec-Driven Development and automated testing.",
+      "Experience building and deploying full-stack web applications, including an institutional document management system (SGDI) developed independently. I apply AI-driven development (ODD · RDD · MCP · Skills) and automated testing.",
     viewProjects: "View projects",
     downloadCv: "⬇ Download CV",
     contactMe: "Contact me",
