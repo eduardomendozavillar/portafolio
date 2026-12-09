@@ -1,10 +1,8 @@
-"use client";
-
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { BrandIcon } from "@/components/BrandIcon";
 import { skills, type Skill } from "@/data/skills";
-import { useLang, useT } from "@/i18n/LanguageProvider";
+import type { Dictionary, Lang } from "@/i18n/dictionary";
 import { pickLocalized } from "@/i18n/localize";
 
 /** Highlighted technologies that get a branded icon tile. */
@@ -45,11 +43,10 @@ const MARQUEE = [
  * Habilidades (portfolio-rebrand 06): branded icon tiles for the highlight
  * technologies, category cards with the full CV list, and a slow tech
  * marquee. Tilt/spotlight interactivity attaches via the FX delegation in
- * the app shell (data-fx attributes).
+ * the app shell (data-fx attributes). S7: static content — rendered on the
+ * server with the dictionary as props.
  */
-export function Habilidades() {
-  const t = useT();
-  const { lang } = useLang();
+export function Habilidades({ t, lang }: { t: Dictionary; lang: Lang }) {
   // Localized first (category names only), then grouped in first-appearance
   // order — same reduce as before, now over the language-picked entries.
   const skillGroups = skills

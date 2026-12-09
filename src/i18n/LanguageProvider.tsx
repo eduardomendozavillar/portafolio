@@ -1,13 +1,17 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { dictionary, type Dictionary, type Lang } from "./dictionary";
 
 /**
- * Language state (portfolio-rebrand S11): ES/EN toggle persisted in
- * localStorage ("ev-lang"), default `es` (the CV's language), with the
- * <html lang> attribute kept in sync for assistive tech. The context default
- * lets components render Spanish outside the provider (tests, storybook).
+ * Language state (S7): the language is resolved on the server from the
+ * `ev-lang` cookie and handed to the provider as `initialLang` — no
+ * localStorage, no restore effect. `setLang` keeps the client state, writes
+ * the cookie (1 year, default `es`), syncs <html lang> for assistive tech
+ * and refreshes the app router so the server components re-render in the
+ * new language. The context default lets components render Spanish outside
+ * the provider (tests, storybook).
  */
 type LangContextValue = {
   lang: Lang;
@@ -21,39 +25,40 @@ const LangContext = createContext<LangContextValue>({
   t: dictionary.es,
 });
 
-const STORAGE_KEY = "ev-lang";
+const COOKIE_NAME = "ev-lang";
+const COOKIE_ATTRIBUTES = "path=/; max-age=31536000; samesite=lax";
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>("es");
+/** Optional router: absent outside the Next.js runtime (plain RTL tests). */
+function useOptionalRouter() {
+  try {
+    return useRouter();
+  } catch {
+    return null;
+  }
+}
 
-  // Restore the saved choice once on mount (SSR renders Spanish).
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved === "en" || saved === "es") setLangState(saved);
-    } catch {
-      // Storage unavailable (private mode): keep Spanish.
-    }
-  }, []);
-
-  useEffect(() => {
-    document.documentElement.lang = lang;
-  }, [lang]);
+export function LanguageProvider({
+  children,
+  initialLang = "es",
+}: {
+  children: ReactNode;
+  initialLang?: Lang;
+}) {
+  const [lang, setLangState] = useState<Lang>(initialLang);
+  const router = useOptionalRouter();
 
   const value = useMemo<LangContextValue>(
     () => ({
       lang,
       setLang: (next) => {
         setLangState(next);
-        try {
-          window.localStorage.setItem(STORAGE_KEY, next);
-        } catch {
-          // Storage unavailable: the choice lives for this session only.
-        }
+        document.cookie = `${COOKIE_NAME}=${next}; ${COOKIE_ATTRIBUTES}`;
+        document.documentElement.lang = next;
+        router?.refresh();
       },
       t: dictionary[lang],
     }),
-    [lang],
+    [lang, router],
   );
 
   return <LangContext.Provider value={value}>{children}</LangContext.Provider>;

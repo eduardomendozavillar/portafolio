@@ -1,18 +1,16 @@
-"use client";
-
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/Reveal";
-import { useLang } from "@/i18n/LanguageProvider";
 import { experience } from "@/data/experience";
+import type { Dictionary, Lang } from "@/i18n/dictionary";
 import { TimelineDraw } from "./TimelineDraw";
-import { useT } from "@/i18n/LanguageProvider";
 import { pickLocalized } from "@/i18n/localize";
 
-/** Experiencia: real CV entries rendered from the typed data (ES/EN, S11). */
-export function Experiencia() {
-  const t = useT();
-  const { lang } = useLang();
+/**
+ * Experiencia: real CV entries rendered from the typed data (ES/EN).
+ * S7: static content — rendered on the server with the dictionary as props.
+ */
+export function Experiencia({ t, lang }: { t: Dictionary; lang: Lang }) {
   return (
     <section id="experiencia" className="border-b border-line">
       <Container className="py-16 md:py-20">

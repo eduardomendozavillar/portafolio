@@ -174,9 +174,8 @@ describe("CommandPalette", () => {
     vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function () {
       clicked = document.body.querySelector("a[download]");
     });
-    window.localStorage.setItem("ev-lang", "en");
     render(
-      <LanguageProvider>
+      <LanguageProvider initialLang="en">
         <Header />
       </LanguageProvider>,
     );
@@ -195,7 +194,6 @@ describe("CommandPalette", () => {
     expect(clicked).not.toBeNull();
     expect(clicked!.getAttribute("href")).toBe("/cv/CV_Eduardo_Mendoza_FullStack_EN.pdf");
     expect(clicked!.getAttribute("download")).toBe("CV_Eduardo_Mendoza_FullStack_EN.pdf");
-    window.localStorage.clear();
   });
 
   it("executes an action on click and keeps focus inside the dialog on Tab", () => {

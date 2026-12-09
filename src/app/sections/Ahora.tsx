@@ -1,16 +1,14 @@
-"use client";
-
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { useT } from "@/i18n/LanguageProvider";
+import type { Dictionary, Lang } from "@/i18n/dictionary";
 
 /**
  * "Ahora" (portfolio-rebrand 06, Marco-style section): what Eduardo is
  * building right now and where he is. Content derived from the CV v2 and
- * current context — no invented claims.
+ * current context — no invented claims. S7: static content — rendered on
+ * the server with the dictionary as props.
  */
-export function Ahora() {
-  const t = useT();
+export function Ahora({ t }: { t: Dictionary; lang: Lang }) {
   return (
     <section id="ahora" className="border-b border-line">
       <Container className="py-16 md:py-20">

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { Certificaciones } from "./Certificaciones";
 import { certificates } from "@/data/certificates";
+import { dictionary } from "@/i18n/dictionary";
 
 /**
  * Certifications section (portfolio-rebrand S6): the CV's 4 certifications
@@ -13,7 +14,7 @@ import { certificates } from "@/data/certificates";
 
 describe("Certificaciones", () => {
   it("features the four CV certifications with their links", () => {
-    render(<Certificaciones />);
+    render(<Certificaciones t={dictionary.es} lang="es" />);
 
     expect(screen.getByText("AI Engineer for Developers Associate (AIED)")).toBeTruthy();
     expect(screen.getByText("Google Associate Cloud Engineer")).toBeTruthy();
@@ -26,7 +27,7 @@ describe("Certificaciones", () => {
   });
 
   it("hides the remaining certifications behind the Ver todas expander", () => {
-    const { container } = render(<Certificaciones />);
+    const { container } = render(<Certificaciones t={dictionary.es} lang="es" />);
 
     const details = container.querySelector("details");
     expect(details).toBeTruthy();
@@ -42,7 +43,7 @@ describe("Certificaciones", () => {
   });
 
   it("marks every item with its issuer", () => {
-    const { container } = render(<Certificaciones />);
+    const { container } = render(<Certificaciones t={dictionary.es} lang="es" />);
 
     expect(container.textContent).toContain("DataCamp");
     expect(container.textContent).toContain("Certificados IT");

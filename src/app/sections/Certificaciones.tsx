@@ -1,20 +1,17 @@
-"use client";
-
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { certificates } from "@/data/certificates";
-import { useLang, useT } from "@/i18n/LanguageProvider";
+import type { Dictionary, Lang } from "@/i18n/dictionary";
 import { pickLocalized } from "@/i18n/localize";
 
 /**
  * Certificaciones (portfolio-rebrand S6): the CV's four certifications
  * featured as cards, the rest behind a native <details> expander — zero JS,
  * keyboard operable by default. Items without a public verification link
- * render without one (mirrors the private-projects rule).
+ * render without one (mirrors the private-projects rule). S7: static
+ * content — rendered on the server with the dictionary as props.
  */
-export function Certificaciones() {
-  const t = useT();
-  const { lang } = useLang();
+export function Certificaciones({ t, lang }: { t: Dictionary; lang: Lang }) {
   const featured = certificates.filter((certificate) => certificate.featured);
   const rest = certificates.filter((certificate) => !certificate.featured);
 

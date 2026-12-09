@@ -1,14 +1,13 @@
-"use client";
-
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { profile } from "@/data/profile";
-import { useLang, useT } from "@/i18n/LanguageProvider";
+import type { Dictionary, Lang } from "@/i18n/dictionary";
 
-/** Sobre mí: short bio paragraphs from the typed profile data (ES/EN, S11). */
-export function SobreMi() {
-  const t = useT();
-  const { lang } = useLang();
+/**
+ * Sobre mí: short bio paragraphs from the typed profile data (ES/EN).
+ * S7: static content — rendered on the server with the dictionary as props.
+ */
+export function SobreMi({ t, lang }: { t: Dictionary; lang: Lang }) {
   const localized = profile.en && lang === "en" ? { ...profile, ...profile.en } : profile;
   return (
     <section id="sobre-mi" className="border-b border-line">

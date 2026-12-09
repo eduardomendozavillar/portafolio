@@ -1,4 +1,5 @@
 import { LanguageProvider } from "@/i18n/LanguageProvider";
+import { getLocale } from "@/i18n/locale";
 import type { ReactNode } from "react";
 import { Anton, Manrope } from "next/font/google";
 import { FX } from "@/components/FX";
@@ -23,17 +24,20 @@ const manrope = Manrope({
 
 export { metadata } from "./metadata";
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+/** S7: the language is resolved server-side from the ev-lang cookie. */
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const lang = await getLocale();
   return (
     <html
-      lang="es"
+      lang={lang}
       className={`${anton.variable} ${manrope.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-paper text-ink">
         {/* LanguageProvider here (S11): the Header and Footer live in the
             layout, so the language context must wrap the whole shell — not
-            just the page content. */}
-        <LanguageProvider>
+            just the page content. S7: the initial language comes from the
+            server-resolved cookie. */}
+        <LanguageProvider initialLang={lang}>
           <BackgroundFigures />
           <FX />
           <Header />

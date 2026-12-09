@@ -1,4 +1,6 @@
 import { Reveal } from "@/components/Reveal";
+import { dictionary } from "@/i18n/dictionary";
+import { getLocale } from "@/i18n/locale";
 import { Ahora } from "./sections/Ahora";
 import { Contacto } from "./sections/Contacto";
 import { Educacion } from "./sections/Educacion";
@@ -14,18 +16,22 @@ import { SobreMi } from "./sections/SobreMi";
 /*
  * Single-page composition (task 3.1): every profile section in order.
  * Whole-page scroll reveals (WU-B): one Reveal per section block; the Hero
- * manages its own Reveal inside the section component.
+ * manages its own Reveal inside the section component. S7: the six static
+ * sections are server components fed the dictionary resolved from the
+ * ev-lang cookie.
  */
-export default function Home() {
+export default async function Home() {
+  const lang = await getLocale();
+  const t = dictionary[lang];
   return (
     <main className="flex flex-1 flex-col">
         <IntroSplash />
       <Hero />
       <Reveal className="w-full">
-        <SobreMi />
+        <SobreMi t={t} lang={lang} />
       </Reveal>
       <Reveal className="w-full">
-        <Experiencia />
+        <Experiencia t={t} lang={lang} />
       </Reveal>
       <Reveal className="w-full">
         <section id="actividad" className="border-b border-line">
@@ -39,14 +45,14 @@ export default function Home() {
         <Proyectos />
       </Reveal>
       <Reveal className="w-full">
-        <Educacion />
+        <Educacion t={t} lang={lang} />
       </Reveal>
-      <Ahora />
+      <Ahora t={t} lang={lang} />
       <Reveal className="w-full">
-        <Certificaciones />
+        <Certificaciones t={t} lang={lang} />
       </Reveal>
       <Reveal className="w-full">
-        <Habilidades />
+        <Habilidades t={t} lang={lang} />
       </Reveal>
       <Reveal className="w-full">
         <Contacto />

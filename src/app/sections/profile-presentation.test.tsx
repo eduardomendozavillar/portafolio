@@ -251,9 +251,8 @@ describe("Hero", () => {
     expect(spanish.getAttribute("download")).toBe("CV_Eduardo_Mendoza_FullStack_ES.pdf");
     unmount();
 
-    window.localStorage.setItem("ev-lang", "en");
     render(
-      <LanguageProvider>
+      <LanguageProvider initialLang="en">
         <Hero />
       </LanguageProvider>,
     );
@@ -261,6 +260,5 @@ describe("Hero", () => {
     const english = screen.getByRole("link", { name: /Download CV/ });
     expect(english.getAttribute("href")).toBe("/cv/CV_Eduardo_Mendoza_FullStack_EN.pdf");
     expect(english.getAttribute("download")).toBe("CV_Eduardo_Mendoza_FullStack_EN.pdf");
-    window.localStorage.clear();
   });
 });

@@ -1,15 +1,14 @@
-"use client";
-
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { education } from "@/data/education";
-import { useLang, useT } from "@/i18n/LanguageProvider";
+import type { Dictionary, Lang } from "@/i18n/dictionary";
 import { pickLocalized } from "@/i18n/localize";
 
-/** Educación: real CV entries rendered from the typed data (ES/EN, S11). */
-export function Educacion() {
-  const t = useT();
-  const { lang } = useLang();
+/**
+ * Educación: real CV entries rendered from the typed data (ES/EN).
+ * S7: static content — rendered on the server with the dictionary as props.
+ */
+export function Educacion({ t, lang }: { t: Dictionary; lang: Lang }) {
   return (
     <section id="educacion" className="border-b border-line">
       <Container className="py-16 md:py-20">
