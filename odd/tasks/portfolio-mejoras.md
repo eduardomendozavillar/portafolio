@@ -136,3 +136,22 @@ Hoy 24/24 componentes de `src/` llevan `"use client"`. `SobreMi`, `Experiencia`,
 **L6** — 2026-12-08: U2 commiteado (`05ced18`). U3 ejecutado: metadata movida a `src/app/metadata.ts` (testeable sin `next/font`) con `metadataBase` + `openGraph` + `twitter`; tarjeta generada por `scripts/generate-og.mjs` usando `scripts/lib/brand.mjs` (paleta compartida con el ícono); `src/app/metadata.test.ts` verifica base absoluta, protocolo OG, `twitter.card` y que la imagen declarada exista y mida 1200×630. Verificado en servidor local: `og:image` absoluta `…/og/ev-1200x630.png` (200, 32.743 bytes), `og:image:width/height`, `twitter:card` presente.
 
 **L7** — 2026-12-08: U3 commiteado (`525e4d2`). U5 ejecutado y commiteado (`9a092ae`): fuera la ruta `/api/projects`, `fetchProjects`, el merge/dedupe, los estados loading/error del diccionario y los tests que dependían de fixtures remotos (ahora asertan contra `featuredGitHubProjects`); borrados el CV viejo y los cinco SVG del scaffold; los dos eyebrows `// …` pasaron a expresión con `aria-hidden`, lo que además elimina la duplicidad que leían los lectores de pantalla. Suite 129 pass / 3 skip (bajó uno: la integración de `/api/projects`), tsc 0, build OK. Lint: de 4 errores a **1** — el restante (`LanguageProvider` set-state-in-effect) desaparece estructuralmente en U4, no se parchea. Nota de tooling: al borrar la ruta, `.next/types/validator.ts` queda apuntando al módulo inexistente y rompe `tsc` hasta hacer `rm -rf .next`; no es un error de fuente. **T23 (rotación de tokens) queda pendiente del usuario.**
+
+**L8** — 2026-12-08, cierre: U4 commiteado (`9ca30ec`) y las 5 unidades en producción (merge ff `ae60c6c..9ca30ec`, Vercel DEPLOY propagado). Marcadores verificados en producción: `<title>EV. · Eduardo Mendoza</title>`, "contribuciones en el último año" ×1, "Desarrollo con IA (ODD" ×1, **"Spec-Driven Development" ×0**, "Escribime y te respondo" ×1, `og:image` absoluta 200, `/api/projects` **404**, CV viejo **404**, CV ES/EN **200**.
+
+**S7 NO cumplió su criterio** (perf ≥90). Evidencia medida, 3 corridas por build, mediana:
+
+| Build | perf | TBT | LCP | TTFB | Style & Layout |
+| --- | --- | --- | --- | --- | --- |
+| antes de U4 (`9a092ae`, local) | 66 | 3082 ms | 2518 ms | 26 ms | — |
+| después de U4 (`9ca30ec`, local) | 68 | 3590 ms | 2289 ms | 152 ms | 2143 ms |
+| E1 decor apagado (local, no commiteado) | 69 | 2746 ms | 2176 ms | — | 1755 ms |
+| **producción post-branch** | **70** | **2407 ms** | **1930 ms** | **92 ms** | 1949 ms |
+| producción pre-branch (#238) | 71 | 1580 ms | — | — | — |
+
+Conclusiones que valen para el próximo intento:
+1. **La hipótesis de S7 era falsa**: las seis secciones eran 4 KB de 165 KB de JS (165 → 161 KB). El TBT vive en `Style & Layout` (~1.9-2.1 s) y `Other` (~2.4 s), no en la hidratación.
+2. **El instrumento local no sirve para A/B**: el mismo build varió 12 puntos de perf y 3,5× en TBT. Producción es más estable (62-71) pero tampoco distingue cambios chicos.
+3. **Lo que sí queda de U4** (motivo para conservarlo): el idioma llega en el primer paint (sin flash), LCP bajó a 1930 ms, y el lint quedó en 0 errores. El TTFB dinámico cuesta ~90 ms en Vercel, estable.
+4. **El próximo intento de perf es de diseño, no de código**: 1137 nodos de DOM, `.bg-dust`/`.bg-wordmark`/`.bg-figure` pintando el viewport, rueda de 371 paths, y una animación no compuesta en `header.sticky > div.absolute`. E1 midió el decor completo en ~840 ms de TBT: es el primer candidato, pero exige aprobar cambios visuales.
+5. T23 (rotación de tokens) sigue pendiente del usuario: es lo único abierto del plan.
