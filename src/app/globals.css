@@ -457,3 +457,26 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Performance (S-perf): sections that start below the fold skip layout and
+   paint until they approach the viewport. `contain-intrinsic-size: auto`
+   remembers the measured height, so the scrollbar does not jump.
+   Excluded: #inicio (first screen) and #proyectos (its showcase is
+   position: sticky, which content-visibility's paint containment would break). */
+main section:not(#inicio):not(#proyectos) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+
+/* Placeholder heights measured at 412x915 (2026-12-08) so the first layout is
+   already right and the scrollbar does not drift while scrolling. `auto` makes
+   the browser remember the real height after the first render, so these only
+   bootstrap; a wide viewport settles after one pass. */
+#sobre-mi { contain-intrinsic-size: auto 966px; }
+#experiencia { contain-intrinsic-size: auto 935px; }
+#actividad { contain-intrinsic-size: auto 605px; }
+#educacion { contain-intrinsic-size: auto 950px; }
+#ahora { contain-intrinsic-size: auto 630px; }
+#certificaciones { contain-intrinsic-size: auto 542px; }
+#habilidades { contain-intrinsic-size: auto 2172px; }
+#contacto { contain-intrinsic-size: auto 908px; }
