@@ -53,3 +53,11 @@ Residuos sin commitear de sesiones viejas: `lh-prod-rebrand.json`, `mobile-heatm
 **L1** — Pedido del usuario, verbatim: "Dale con lo pendiente".
 
 **L2** — Punto de partida: `master` en `de9b091`, suite 135 pass / 3 skip, tsc 0, lint 0 errores, producción con perf 70 (mediana de 3). Lo pendiente viene de la lista de cierre: palette bilingüe, JSON-LD/sitemap, certificaciones sin link, residuos y branches; más T23 (tokens) que queda del lado del usuario.
+
+**L3** — 2026-12-08, cierre: las tres unidades en producción (`master` en `9f5888d`, Vercel DEPLOY propagado). Verificado en producción: `robots.txt` 200 con `Sitemap: …/sitemap.xml`; `sitemap.xml` 200 `application/xml` con `<loc>https://portafolio-psi-five-95.vercel.app</loc>`; JSON-LD `"@type":"Person"` con `jobTitle` en español y `sameAs` = GitHub + LinkedIn; **"Sin link público" ×0** en el HTML y Google ACE presente en el expander. Gates: suite **141 pass / 3 skip**, tsc 0, lint **0 errores** (152 warnings).
+
+Commits: `f1c857c` palette bilingüe (S1), `5cabe29` credenciales verificables (S2), `cbf0c95` JSON-LD + sitemap + robots (S3), `9f5888d` doc. S4 (limpieza) no dejó commit: borró 3 residuos y 4 branches mergeadas.
+
+Nota de método: separar U1 y U2 exigió reinsertar temporalmente los dos strings que U2 elimina del diccionario, commitear U1, y restaurarlos; si no, el commit intermedio no pasaba `tsc` porque `Certificaciones` todavía los usaba.
+
+**Sigue abierto y es del usuario**: T23 — rotar el PAT de GitHub y el token de Vercel, y mover `FIREBASE_SERVICE_ACCOUNT` de Config a Secret. No se ejecutó acá: implica leer/regenerar material privado del usuario.
