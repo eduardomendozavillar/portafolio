@@ -2,143 +2,163 @@
 
 **Live:** [portafolio-psi-five-95.vercel.app](https://portafolio-psi-five-95.vercel.app)
 
-Single-page portfolio built with Next.js 16 (App Router), TypeScript, and
-Tailwind CSS v4. Designed for recruiters — answers *who*, *what*, and *how to
-contact* in under 10 seconds.
+Portafolio de una página, **bilingüe ES/EN**, construido con Next.js 16 (App
+Router), TypeScript y Tailwind CSS v4. Pensado para recruiters: quién soy, qué
+construí y cómo contactarme en menos de diez segundos.
 
-**Visual identity:** Circuit Night — dark systems/applied-AI theme with cyan
-accent signal. Outfit (display) + Source Sans 3 (body).
-
-Spanish UI copy; identifiers and code are English.
-
-> Guía de aprendizaje completa en español: [docs/setup.md](docs/setup.md)
+> ¿Buscás la política de datos del sitio? → [docs/privacy.md](docs/privacy.md)
+> ¿La guía de aprendizaje del proyecto? → [docs/setup.md](docs/setup.md)
 
 ---
 
-## What's on the site
+## Identidad visual
 
-- **Hero** — profile photo, role thesis, and CTAs
-- **Projects** — featured work with maturity badges (En producción / En desarrollo), a sticky screenshot showcase that follows the reading position, and per-project preview lightboxes
-- **About** — real CV narrative
-- **Skills** — languages, frontend, backend, AI, data, tools
-- **Experience** — work history with dates and descriptions
-- **Education** — degrees and certifications
-- **Contact** — form with email notification via Resend
+Rebrand 2026 — **Charcoal / Bone / Barber Red**, sin gradientes ni neón:
 
-Static sections render from typed constants (`src/data/`); projects and contact
-messages are stored in Firestore and accessed through Route Handlers.
+| Token | Valor | Uso |
+| --- | --- | --- |
+| `--color-paper` | `#1c1c1c` | fondo base |
+| `--color-ink` | `#ede6db` | tipografía |
+| `--color-accent` | `#ed6a5b` | texto de acento (AA sobre charcoal) |
+| `--color-cta` | `#b3261e` | rellenos, bordes y CTA |
+| `--color-paper-raised` | `#262626` | superficies elevadas |
 
----
+Tipografía: **Anton** (display, condensada) + **Manrope** (cuerpo), ambas vía
+`next/font`. La marca es **EV.** — ícono de pestaña generado desde los mismos
+tokens (`scripts/generate-icon.mjs`).
 
-## Motion & project previews
+## Qué hay en el sitio
 
-Subtle, scroll-driven interactions (all respect `prefers-reduced-motion`; the
-SSR HTML is never hidden, so content is visible without JS):
+- **Hero** — chip de disponibilidad, nombre en dos líneas, dial con foto, terminal `whoami`, CTAs (proyectos, CV, contacto)
+- **Sobre mí / Experiencia / Educación / Ahora** — contenido verbatim del CV, bilingüe
+- **Actividad** — rueda radial de contribuciones (53 semanas × 7 días) con detalle por día en `aria-live`
+- **Proyectos** — cuatro destacados con panel sticky de vista previa, filtros por estado y tecnología, y lightbox
+- **Certificaciones** — destacadas solo las que tienen link verificable; el resto detrás de un `<details>` nativo
+- **Habilidades** — tiles con iconos de marca + marquee
+- **Contacto** — formulario con validación, honeypot, rate limit y notificación por email
 
-- **Reading progress** — 2px accent bar under the sticky header
-- **Showcase sticky panel** (desktop) — the active project's screenshot
-  installs in the panel as its card crosses the 35% viewport reading line;
-  holds while the list is visible, retracts only before the list is reached;
-  swaps animate with a short fade/rise
-- **Preview lightbox** — “Vista previa” (card) / “Ampliar vista previa”
-  (panel) opens a keyboard-accessible gallery: Esc/arrows navigation, focus
-  trap + focus return, body scroll lock; on mobile each card shows its cover
-  inline with a scroll reveal
-- **Timeline draw-in** — accent line grows with scroll in Experience, with
-  per-item reveals
-- **Hero parallax** — capped ≤10px, transform-only layers
+Extras: **command palette** (Ctrl/⌘ + K) con navegación, proyectos, copiar email
+y descarga de CV; **selector ES\|EN** persistente en cookie.
 
-Project screenshots are optimized webp assets under
-`public/images/projects/<slug>/`; the typed manifest (`src/data/project-images.ts`)
-provides intrinsic dimensions (no layout shift).
+## Arquitectura
 
----
+- **Server Components por defecto.** Las secciones estáticas se renderizan en el
+  servidor; los islotes cliente son los que tienen interacción real (header y
+  toggle, palette, formulario, showcase, lightbox, rueda, FX).
+- **Locale por cookie.** El `layout` (server) lee `ev-lang` y resuelve el
+  diccionario; el toggle escribe la cookie y llama `router.refresh()`. Sin
+  `localStorage`, sin flash de idioma.
+- **Contenido tipado.** Todo el texto vive en `src/data/*` y `src/i18n/dictionary.ts`;
+  no hay HTML suelto con copy.
+- **Sin capa dinámica de proyectos.** Los cuatro destacados son datos
+  versionados; no hay fetch de proyectos ni spinner.
 
-## Tech stack
+## Performance
 
-- Next.js 16 (App Router, Turbopack), React 19, TypeScript 5
-- Tailwind CSS v4 — Circuit Night dark theme tokens (`globals.css`)
-- Outfit (display) + Source Sans 3 (body) via `next/font`
-- Firebase Admin SDK 14 — Firestore for `projects` and `contacts`
-- Resend — email notifications from the contact form
-- Zod 4 (server-side validation) · Vitest 4 + Testing Library
+Medido con Lighthouse móvil sobre producción, **mediana de 7 corridas**
+(una sola corrida no sirve: el mismo deploy puede dar 66 o 93).
 
----
+| Métrica | Valor |
+| --- | --- |
+| Performance | **84** |
+| TBT | **595 ms** |
+| LCP | ~1.9 s |
+| CLS | **0.000** |
+| Accesibilidad / Best practices / SEO | 100 / 100 / 100 |
+
+La clave es `content-visibility: auto` en las secciones que arrancan bajo el
+fold (`src/app/globals.css`), con alturas de reserva medidas por breakpoint.
+`#inicio` y `#proyectos` quedan afuera: la contención de paint rompería el
+`position: sticky` del showcase.
+
+## SEO y datos estructurados
+
+- `src/app/metadata.ts` — `metadataBase`, Open Graph y Twitter Card.
+- Tarjeta social 1200×630 generada con `scripts/generate-og.mjs`.
+- JSON-LD `schema.org/Person` en el layout (`src/app/person-jsonld.ts`).
+- `src/app/sitemap.ts` y `src/app/robots.ts` → `/sitemap.xml` y `/robots.txt`.
+
+## Accesibilidad
+
+`prefers-reduced-motion` respetado en toda animación; focus visible y trap en
+diálogos; `aria-current` en la nav; `<html lang>` sincronizado con el idioma
+activo; contraste AA en todo el texto (el rojo de texto es `#ed6a5b`, una
+derivación AA-safe del `#b3261e`).
+
+## Privacidad
+
+Resumen: se publica **solo** lo que ya es público (nombre, ciudad, foto, CV,
+perfiles de GitHub y LinkedIn). **No** se publica teléfono, dirección exacta ni
+documentos. La cookie `ev-lang` guarda una preferencia, no rastrea. Detalle
+completo, incluido qué guarda el formulario de contacto y qué hacer si se
+filtra una credencial: **[docs/privacy.md](docs/privacy.md)**.
+
+## Stack
+
+Next.js 16 (App Router, Turbopack) · React 19 · TypeScript · Tailwind CSS v4 ·
+Vitest + Testing Library · Firebase/Firestore (solo mensajes de contacto) ·
+Resend (notificaciones) · Vercel (deploy).
 
 ## Quick start
 
-Requirements: Node v24 and npm 11.
-
 ```bash
-npm install       # install dependencies
-npm run dev       # start the dev server at http://localhost:3000
+npm install
+npm run dev        # http://localhost:3000
+npm test           # suite completa (los de integración se saltan sin credenciales)
+npm run typecheck
+npm run lint
+npm run build
+npm run verify     # test + lint + build
 ```
 
-Without `FIREBASE_SERVICE_ACCOUNT`, the static page still renders; the API
-routes return errors at runtime and the Firestore integration tests skip
-automatically.
+**No hay `npm run dev` sin `.env.local`** si vas a usar el formulario: la ruta
+`/api/contact` necesita las variables de la sección siguiente. El resto del
+sitio funciona sin credenciales.
 
----
+## Variables de entorno
+
+Nombres únicamente — los valores viven en `.env.local` (ignorado por git) y en
+Vercel. **Nunca se commitean.**
+
+| Variable | Dónde | Para qué |
+| --- | --- | --- |
+| `FIREBASE_SERVICE_ACCOUNT` | server | Firestore (mensajes de contacto) |
+| `RESEND_API_KEY` | server | notificación por email |
+| `CONTACT_TO_EMAIL` | server | destinatario de la notificación |
 
 ## Scripts
 
-| Script | Description |
-|--------|-------------|
-| `npm run dev` | Development server with hot reload |
-| `npm run build` | Production build (Turbopack) |
-| `npm start` | Serve the production build locally |
-| `npm run lint` | ESLint |
-| `npm test` | Vitest run (`--passWithNoTests`) |
-| `npm run typecheck` | `tsc --noEmit` |
-| `npm run verify` | `npm test && npm run lint && npm run build` |
-| `node scripts/capture-portfolio-shots.mjs` | Capture clean section screenshots of the site itself into `img/PORTAFOLIO/` (puppeteer-core with system Chrome against a production server — never the dev overlay) |
-| `node scripts/optimize-project-images.mjs` | Convert raw PNGs in `img/` to optimized webp (`max 1200px, q78`) under `public/images/projects/` and regenerate the typed manifest |
+| Script | Qué hace |
+| --- | --- |
+| `scripts/generate-icon.mjs` | regenera el ícono `EV.` (512×512) desde la paleta |
+| `scripts/generate-og.mjs` | regenera la tarjeta social 1200×630 |
+| `scripts/fetch-contributions.mjs` | refresca `src/data/contributions.ts` desde GitHub (requiere `gh` autenticado) |
+| `scripts/optimize-project-images.mjs` | convierte capturas a webp |
 
----
-
-## Environment variables
-
-| Variable | Required | Notes |
-|----------|----------|-------|
-| `FIREBASE_SERVICE_ACCOUNT` | Only for dynamic data | Full service-account JSON (single line). Server-only — never prefix with `NEXT_PUBLIC_`. Never commit it; `.gitignore` excludes `.env*`. |
-| `RESEND_API_KEY` | Only for email | Resend API key for contact form notifications. Server-only. |
-
-Local: create `.env.local` with both variables.
-
-Seed example projects into Firestore (requires the env var):
-
-```bash
-FIREBASE_SERVICE_ACCOUNT='{...json...}' node scripts/seed-projects.mjs
-```
-
-Firestore rules are deny-all; the Admin SDK bypasses them, so Route Handlers
-are the only data-access path.
-
----
+Los tres primeros son reproducibles a propósito: si cambia la paleta o la
+actividad, se vuelven a correr en vez de editar binarios a mano.
 
 ## API
 
-- `GET /api/projects` → dynamic, uncached, ordered `Project[]` (Firestore
-  edits appear on reload without redeploy).
-- `POST /api/contact` → honeypot (silent 200) → rate limit (429 + Retry-After)
-  → Zod validation (400) → Resend email + Firestore write (201 `{ok,id}`);
-  500 on failure.
+- `POST /api/contact` — validación con zod, honeypot, rate limit en memoria
+  (3/min por instancia) y notificación por Resend. Guarda el mensaje en
+  Firestore.
 
----
+No hay más rutas: la antigua `GET /api/projects` se eliminó porque devolvía `[]`
+y el cliente mostraba un spinner que resolvía en nada.
 
 ## Deploy
 
-Auto-deploy on push to `master` via Vercel + GitHub integration.
+Push a `master` → Vercel construye y despliega. Verificación honesta después de
+cada deploy: los marcadores SSR del código nuevo en el HTML, no solo un `200`
+(el edge puede tardar en propagar estáticos; ver `docs/privacy.md` § verificación).
 
-Required environment variables on Vercel:
-- `FIREBASE_SERVICE_ACCOUNT`
-- `RESEND_API_KEY`
+## Documentación
 
-The main page is static; API routes run as dynamic serverless functions.
-
----
-
-## Connect
-
-- [GitHub](https://github.com/eduardomendozavillar)
-- [LinkedIn](https://www.linkedin.com/in/eduardo-mendoza-ing-sistemas)
+| Documento | Contenido |
+| --- | --- |
+| [docs/privacy.md](docs/privacy.md) | datos personales, cookies, secretos, terceros |
+| [docs/setup.md](docs/setup.md) | guía de aprendizaje del proyecto (español) |
+| [odd/tasks/](odd/tasks/) | historial de features con specs, tareas y log de decisiones |
+| [design/](design/) | sistema de diseño y artboards del rebrand |
+| [AGENTS.md](AGENTS.md) | reglas para agentes que trabajen en este repo |

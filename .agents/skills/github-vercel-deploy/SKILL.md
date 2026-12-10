@@ -47,4 +47,4 @@ Return: repo state (ahead/behind), commit hash pushed, newest deployment state, 
 ## References
 
 - Engram topic keys (mem_search, project `portafolio`): `deploy/integracion-vercel-git-completada` (#38), `deploy/repo-github-limpio-master-unica-rama` (#45), `deploy/followups-v2-cerrados-pusheado` (#44), `deploy/integracion-vercel-git-completada` (#33).
-- `C:\Users\eduar\.config\opencode\skills\work-unit-commits\SKILL.md` — commit splitting guidance.
+- `<home>\.config\opencode\skills\work-unit-commits\SKILL.md` — commit splitting guidance.

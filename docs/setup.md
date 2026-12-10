@@ -1,5 +1,12 @@
 # Guía de aprendizaje: portafolio Next.js + Firestore (construido con SDD)
 
+> **Estado al 2026-12-09.** Esta guía documenta cómo se construyó el proyecto y
+> sigue siendo válida como material de aprendizaje. Dos cosas cambiaron desde
+> que se escribió: la capa dinámica de proyectos (`/api/projects`) se eliminó y
+> el idioma dejó de vivir en `localStorage` para resolverse por cookie en el
+> servidor. Para el estado actual, la fuente de verdad es el
+> [README](../README.md); las filas afectadas abajo están marcadas.
+
 Esta guía está pensada como material de aprendizaje: explica **cómo se construyó
 este proyecto**, **qué hace cada archivo**, y **cómo podés repetir el mismo flujo
 de trabajo para futuros cambios**. Está escrita para que la completes de punta a
@@ -109,13 +116,13 @@ lib/API → UI → tests → docs. Esta guía es la unidad 5.
 | Archivo | Qué hace | Por qué |
 |---------|----------|---------|
 | `src/lib/firebase/admin.ts` | Singleton de Firebase Admin con inicialización lazy desde `FIREBASE_SERVICE_ACCOUNT`; guard que lanza error si se evalúa en el cliente (`typeof window !== "undefined"`) | Las credenciales **nunca** llegan al navegador. Solo Route Handlers y el script de seed lo importan. |
-| `src/lib/api.ts` | Helpers tipados del cliente: `fetchProjects()` (GET con `cache: "no-store"`) y `submitContact()` (POST) | Un solo lugar define cómo el cliente habla con la API; `no-store` garantiza datos frescos. |
+| `src/lib/api.ts` | Helpers tipados del cliente: hoy solo `submitContact()` (POST) — *actualizado 2026-12* | Un solo lugar define cómo el cliente habla con la API. `fetchProjects()` se eliminó junto con la capa dinámica. |
 
 ### API (Route Handlers)
 
 | Archivo | Qué hace | Por qué |
 |---------|----------|---------|
-| `src/app/api/projects/route.ts` | `GET` → `orderBy("sortOrder")` → parse → `200 Project[]` | Dinámico y sin caché (D1): editar Firestore aparece al recargar, sin redeploy. |
+| ~~`src/app/api/projects/route.ts`~~ | **Eliminado (2026-12):** devolvía `[]`; los proyectos son datos versionados en `src/data/github.ts` | Era peso muerto con un spinner que resolvía en nada. |
 | `src/app/api/contact/route.ts` | `POST` → honeypot (200 silencioso) → rate limit (429 + Retry-After) → Zod (400) → `contacts.add({status:"new", source:"portfolio"})` → `201 {ok,id}`; 500 en catch | Pipeline de seguridad en orden: no escribís nada inválido ni de bots. |
 
 ### UI
@@ -127,7 +134,7 @@ lib/API → UI → tests → docs. Esta guía es la unidad 5.
 | `src/app/globals.css` | Tokens de la estética "editorial light": papel `#FAFAF8`, teal `#0F766E`, serif display + sans body, focus ring, `prefers-reduced-motion` | El sistema de diseño en un solo lugar (Tailwind v4). |
 | `src/app/sections/` | `Header` (nav sticky + menú móvil accesible), `Hero`, `SobreMi`, `Habilidades`, `Proyectos`, `Experiencia`, `Educacion`, `Contacto`, `Footer` | Cada sección es una Server Component (o Client si necesita estado). |
 | `src/components/ui/` | Primitivas: `Container`, `Button`, `SectionHeading` | Componentes atómicos reutilizables. |
-| `src/components/ProjectList.tsx`, `ProjectCard.tsx` | Lista cliente de proyectos: estados de carga/vacío/error en español, tarjetas con índice numerado, chips de tecnologías, links | Son estados **client-side** por definición (loading/error), por eso el componente es cliente. |
+| `src/components/ProjectList.tsx`, `ProjectCard.tsx` | Lista de proyectos: **sin estados de carga** (no hay fetch), tarjetas con índice numerado, chips de tecnologías y links. *Actualizado 2026-12* | Los proyectos son datos versionados; el filtrado sí es cliente. |
 | `src/components/ContactForm.tsx` | Formulario cliente: estados idle/submitting/success/error; conserva los valores si falla; campo honeypot oculto | UX en español: el visitante reintenta sin reescribir todo. |
 
 ### Tests y configuración
