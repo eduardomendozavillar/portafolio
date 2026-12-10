@@ -99,8 +99,12 @@ desde el propio dominio vía `next/font`.
 
 - Sin rutas absolutas con nombre de usuario en archivos versionados.
 - Sin capturas que muestren datos personales de terceros.
-- Los binarios publicados (foto, CV, tarjeta social) son los únicos con datos
-  del titular, y son intencionales.
+- **Los archivos personales salen del repositorio**: el CV y las fotos de perfil
+  se sirven desde un host externo (`NEXT_PUBLIC_ASSETS_BASE_URL`), así el repo
+  queda con código y datos del proyecto. Ver *Archivos personales fuera del
+  repositorio* en el README.
+- Lo único que aún se genera desde el repo es la tarjeta social (`og/`), que es
+  una pieza gráfica con el nombre, no una fotografía.
 
 ## Verificación después de cada deploy
 

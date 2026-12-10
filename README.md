@@ -93,6 +93,22 @@ documentos. La cookie `ev-lang` guarda una preferencia, no rastrea. Detalle
 completo, incluido qué guarda el formulario de contacto y qué hacer si se
 filtra una credencial: **[docs/privacy.md](docs/privacy.md)**.
 
+## Archivos personales fuera del repositorio
+
+El repositorio lleva **código y datos del proyecto**, no archivos personales.
+El CV en PDF y las fotos de perfil se sirven desde un host externo y el repo
+solo guarda la ruta lógica:
+
+- `src/config/assets.ts` resuelve cada asset con `assetUrl()`.
+- Con `NEXT_PUBLIC_ASSETS_BASE_URL` definida, el sitio apunta al host externo y
+  `next.config.ts` autoriza ese hostname para `next/image`.
+- Sin la variable, usa las copias locales: el desarrollo funciona sin secretos y
+  un deploy durante la migración no se rompe.
+
+Migración (una vez): subir `CV_Eduardo_Mendoza_AIEngineer_{ES,EN}.pdf` y
+`profile-dial-v7.webp` / `profile.webp` al host elegido, definir la variable en
+Vercel, redesplegar y recién entonces borrar los binarios de `public/`.
+
 ## Stack
 
 Next.js 16 (App Router, Turbopack) · React 19 · TypeScript · Tailwind CSS v4 ·
@@ -125,6 +141,7 @@ Vercel. **Nunca se commitean.**
 | `FIREBASE_SERVICE_ACCOUNT` | server | Firestore (mensajes de contacto) |
 | `RESEND_API_KEY` | server | notificación por email |
 | `CONTACT_TO_EMAIL` | server | destinatario de la notificación |
+| `NEXT_PUBLIC_ASSETS_BASE_URL` | cliente + build | host externo de CV y fotos (opcional; sin ella se usan las copias locales) |
 
 ## Scripts
 

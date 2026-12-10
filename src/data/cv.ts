@@ -1,3 +1,4 @@
+import { assetUrl } from "@/config/assets";
 import type { Lang } from "@/i18n/dictionary";
 
 /**
@@ -5,7 +6,7 @@ import type { Lang } from "@/i18n/dictionary";
  * Spanish page downloads the Spanish CV, an English reader the English one.
  */
 export type CvFile = {
-  /** Same-origin path served from `public/cv/`. */
+  /** URL pública: local (`public/cv/`) o el host externo de assets. */
   href: string;
   /** File name the browser saves it as. */
   fileName: string;
@@ -13,11 +14,11 @@ export type CvFile = {
 
 const CV_FILES: Record<Lang, CvFile> = {
   es: {
-    href: "/cv/CV_Eduardo_Mendoza_AIEngineer_ES.pdf",
+    href: assetUrl("/cv/CV_Eduardo_Mendoza_AIEngineer_ES.pdf"),
     fileName: "CV_Eduardo_Mendoza_AIEngineer_ES.pdf",
   },
   en: {
-    href: "/cv/CV_Eduardo_Mendoza_AIEngineer_EN.pdf",
+    href: assetUrl("/cv/CV_Eduardo_Mendoza_AIEngineer_EN.pdf"),
     fileName: "CV_Eduardo_Mendoza_AIEngineer_EN.pdf",
   },
 };

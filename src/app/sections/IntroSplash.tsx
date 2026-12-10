@@ -1,5 +1,6 @@
 "use client";
 
+import { assetUrl } from "@/config/assets";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { profile } from "@/data/profile";
@@ -129,7 +130,7 @@ export function IntroSplash() {
       <div className="pointer-events-none flex flex-col items-center gap-5 px-6 text-center">
         <div className="relative h-28 w-28 overflow-hidden rounded-full ring-2 ring-accent/40 [animation:intro-rise_600ms_ease-out_both]">
           <Image
-            src="/images/profile.webp"
+            src={assetUrl("/images/profile.webp")}
             alt=""
             width={224}
             height={224}

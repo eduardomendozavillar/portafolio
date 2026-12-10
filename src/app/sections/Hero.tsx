@@ -1,5 +1,6 @@
 "use client";
 
+import { assetUrl } from "@/config/assets";
 import Image from "next/image";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
@@ -111,7 +112,7 @@ export function Hero() {
               <span aria-hidden="true" className="dial-arc" />
               <span aria-hidden="true" className="dial-glow" />
               <Image
-                src="/images/profile-dial-v7.webp"
+                src={assetUrl("/images/profile-dial-v7.webp")}
                 alt={`${t.hero.photoAltPrefix} ${profile.name}`}
                 width={360}
                 height={360}
